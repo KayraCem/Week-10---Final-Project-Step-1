@@ -1,29 +1,22 @@
-using System;
+using UnityEngine;
 
 namespace LanternTale
 {
-    // VERI SINIFI: fenerin sabit ozellikleri (adi, en fazla yag, adim basina yakilan yag, en genis isik).
     public class LanternStats
     {
-        // private alanlar
-        private readonly string name;
-        private readonly int maxOil;
-        private readonly int burnPerStep;
-        private readonly int maxLightRadius;
+        private string name;
+        private float maxOil;
+        private float burnPerSecond;
 
-        // sadece okunabilen property'ler
         public string Name { get { return name; } }
-        public int MaxOil { get { return maxOil; } }
-        public int BurnPerStep { get { return burnPerStep; } }
-        public int MaxLightRadius { get { return maxLightRadius; } }
+        public float MaxOil { get { return maxOil; } }
+        public float BurnPerSecond { get { return burnPerSecond; } }
 
-        // parametreli constructor (gecersiz degerler duzeltilir)
-        public LanternStats(string name, int maxOil, int burnPerStep, int maxLightRadius)
+        public LanternStats(string name, float maxOil, float burnPerSecond)
         {
             this.name = string.IsNullOrWhiteSpace(name) ? "Fener" : name;
-            this.maxOil = Math.Max(1, maxOil);
-            this.burnPerStep = Math.Max(0, burnPerStep);
-            this.maxLightRadius = Math.Max(1, maxLightRadius);
+            this.maxOil = Mathf.Max(1f, maxOil);
+            this.burnPerSecond = Mathf.Max(0f, burnPerSecond);
         }
     }
 }

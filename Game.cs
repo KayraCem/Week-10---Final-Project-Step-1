@@ -120,7 +120,7 @@ namespace LanternTale
             Console.SetCursorPosition(0, 0);
             StringBuilder sb = new StringBuilder();
 
-            sb.AppendLine("=== SON FENER ===   WASD / oklar: hareket, Boşluk: bekle, Q: çık");
+            sb.AppendLine("=== LanternTale ===   WASD / oklar: hareket, Boşluk: bekle, Q: çık");
             sb.AppendLine();
 
             int radius = bearer.LightRadius;

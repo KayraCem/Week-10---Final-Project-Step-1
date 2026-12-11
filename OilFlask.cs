@@ -1,26 +1,25 @@
-using System;
+using UnityEngine;
 
 namespace LanternTale
 {
-   
-    public class OilFlask : Entity
+    public class OilFlask : MonoBehaviour
     {
-        private readonly int oilAmount;
+        [SerializeField] private float oilAmount = 25f;
+        [SerializeField] private float spinSpeed = 90f;
 
-        public OilFlask(Position start, int oilAmount) : base(start)
+        private void Update()
         {
-            this.oilAmount = Math.Max(0, oilAmount);
+            transform.Rotate(0f, spinSpeed * Time.deltaTime, 0f, Space.World);
         }
 
-        public int OilAmount { get { return oilAmount; } }
-
-        public override char Symbol { get { return 'o'; } }
-
-        public override string Touch(LanternBearer bearer)
+        private void OnTriggerEnter(Collider other)
         {
-            bearer.AddOil(oilAmount);
-            IsActive = false;
-            return "Yağ şişesi buldun! +" + oilAmount + " yağ";
+            LanternBearer bearer = other.GetComponent<LanternBearer>();
+            if (bearer != null && bearer.IsPlaying)
+            {
+                bearer.AddOil(oilAmount);
+                Destroy(gameObject);
+            }
         }
     }
 }

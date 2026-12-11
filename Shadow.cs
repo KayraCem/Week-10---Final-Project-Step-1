@@ -1,48 +1,49 @@
-using System;
+using UnityEngine;
 
 namespace LanternTale
 {
-    public class Shadow : Entity
+    public class Shadow : MonoBehaviour
     {
-        private readonly Position home;
-        private readonly int drainAmount;
-        private readonly int noticeDistance;
-        private readonly int moveEveryTurns;
+        [SerializeField] private float chaseSpeed = 1.8f;
+        [SerializeField] private float drainAmount = 20f;
+        [SerializeField] private float noticeDistance = 6f; 
 
-        public Shadow(Position start, int drainAmount, int noticeDistance, int moveEveryTurns) : base(start)
+        private Transform target;
+        private LanternBearer bearer;
+        private Vector3 homePosition;
+
+        private void Start()
         {
-            home = start;
-            this.drainAmount = Math.Max(0, drainAmount);
-            this.noticeDistance = Math.Max(1, noticeDistance);
-            this.moveEveryTurns = Math.Max(1, moveEveryTurns);
+            homePosition = transform.position;
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player != null)
+            {
+                target = player.transform;
+                bearer = player.GetComponent<LanternBearer>();
+            }
         }
 
-        public int DrainAmount { get { return drainAmount; } }
-
-        public override char Symbol { get { return 'S'; } }
-
-        public override string Touch(LanternBearer bearer)
+        private void Update()
         {
-            bearer.LoseOil(drainAmount);
-            Position = home;
-            return "Bir gölge feneri emdi! -" + drainAmount + " yağ";
+            if (bearer == null || !bearer.IsPlaying) return;
+
+            Vector3 goal = homePosition;
+            if (Vector3.Distance(transform.position, target.position) < noticeDistance)
+            {
+                goal = target.position;
+            }
+            goal.y = transform.position.y;
+            transform.position = Vector3.MoveTowards(transform.position, goal, chaseSpeed * Time.deltaTime);
         }
 
-        public override void TakeTurn(Map map, LanternBearer bearer, int turn)
+        private void OnTriggerEnter(Collider other)
         {
-            if (!bearer.IsLit) return;
-            if (turn % moveEveryTurns != 0) return; 
-            if (Position.DistanceTo(bearer.Position) > noticeDistance) return;
-
-            int dx = Math.Sign(bearer.Position.X - Position.X);
-            int dy = Math.Sign(bearer.Position.Y - Position.Y);
-            bool horizontalFirst = Math.Abs(bearer.Position.X - Position.X) >= Math.Abs(bearer.Position.Y - Position.Y);
-
-            Position first = horizontalFirst ? Position.Offset(dx, 0) : Position.Offset(0, dy);
-            Position second = horizontalFirst ? Position.Offset(0, dy) : Position.Offset(dx, 0);
-
-            if (!first.SameAs(Position) && map.IsWalkable(first)) Position = first;
-            else if (!second.SameAs(Position) && map.IsWalkable(second)) Position = second;
+            LanternBearer hit = other.GetComponent<LanternBearer>();
+            if (hit != null && hit.IsPlaying)
+            {
+                hit.LoseOil(drainAmount);
+                transform.position = homePosition; 
+            }
         }
     }
 }
